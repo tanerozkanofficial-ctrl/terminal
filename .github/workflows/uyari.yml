@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch: {}
+  repository_dispatch:
+    types: [zamanla]
 permissions:
   contents: write
 concurrency:
@@ -11,7 +13,7 @@ concurrency:
 jobs:
   kontrol:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,12 +35,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/veri
-          for i in 1 2 3; do
-            node uyari/veri.mjs /tmp/veri/veri.json $i || true
-            if [ -s /tmp/veri/veri.json ]; then
-              (cd /tmp/veri && rm -rf .git && git init -q -b veri && git add veri.json \
-                && git -c user.name=terminal-bot -c user.email=terminal-bot@users.noreply.github.com commit -qm veri \
-                && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" veri) || true
-            fi
-            if [ $i -lt 3 ]; then sleep 170; fi
-          done
+          curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/veri/veri.json" -o /tmp/veri/veri.json || rm -f /tmp/veri/veri.json
+          TUR=2
+          if [ "$(date -u +%M)" -lt 10 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then TUR=1; fi
+          node uyari/veri.mjs /tmp/veri/veri.json $TUR || true
+          if [ -s /tmp/veri/veri.json ]; then
+            (cd /tmp/veri && rm -rf .git && git init -q -b veri && git add veri.json \
+              && git -c user.name=terminal-bot -c user.email=terminal-bot@users.noreply.github.com commit -qm veri \
+              && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" veri) || true
+          fi

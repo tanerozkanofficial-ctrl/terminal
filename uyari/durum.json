@@ -1,5 +1,7 @@
 {
   "gun": "2026-12-01",
-  "gonderilen": {},
+  "gonderilen": {
+    "petrol|up": 1
+  },
   "ozet": true
 }

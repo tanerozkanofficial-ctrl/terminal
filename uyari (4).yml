@@ -1,0 +1,50 @@
+name: Taner Terminal uyari
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [zamanla]
+permissions:
+  contents: write
+concurrency:
+  group: terminal-uyari
+  cancel-in-progress: false
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node uyari/kontrol.mjs
+        env:
+          NTFY_TOPIC: taner-terminal-phndqvye
+          ESIK: '3'
+          APP_URL: https://tanerozkanofficial-ctrl.github.io/terminal/
+      - name: Durumu kaydet
+        run: |
+          git config user.name "terminal-bot"
+          git config user.email "terminal-bot@users.noreply.github.com"
+          git add uyari/durum.json
+          git diff --cached --quiet || (git commit -m "uyari durumu" && git push)
+      - name: Canli veri (her 2,5 dakikada bir, 15 dakika boyunca)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/veri
+          curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/veri/veri.json" -o /tmp/veri/veri.json || rm -f /tmp/veri/veri.json
+          TUR=2
+          if [ $((10#$(date -u +%M))) -lt 15 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then TUR=1; fi
+          for i in 1 2 3 4 5; do
+            node uyari/veri.mjs /tmp/veri/veri.json $TUR || true
+            TUR=2
+            if [ -s /tmp/veri/veri.json ]; then
+              (cd /tmp/veri && rm -rf .git && git init -q -b veri && git add veri.json \
+                && git -c user.name=terminal-bot -c user.email=terminal-bot@users.noreply.github.com commit -qm veri \
+                && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" veri) || true
+            fi
+            if [ $i -lt 5 ]; then sleep 150; fi
+          done

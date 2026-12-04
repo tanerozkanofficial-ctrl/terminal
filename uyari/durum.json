@@ -3,7 +3,8 @@
   "gonderilen": {
     "petrol|dn": 1,
     "gumus|up": 1,
-    "gumus|dn": 2
+    "gumus|dn": 2,
+    "altin|dn": 1
   },
   "yol": true,
   "ozet": true

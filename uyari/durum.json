@@ -1,11 +1,6 @@
 {
-  "gun": "2026-12-14",
+  "gun": "2026-12-15",
   "gonderilen": {
     "gumus|dn": 1
-  },
-  "yol": true,
-  "ozet": true,
-  "aksam": true,
-  "don": true,
-  "ecz": true
+  }
 }

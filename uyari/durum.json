@@ -1,12 +1,4 @@
 {
-  "gun": "2027-01-01",
-  "gonderilen": {
-    "petrol|up": 2,
-    "gumus|up": 2
-  },
-  "yol": true,
-  "ozet": true,
-  "aksam": true,
-  "don": true,
-  "ecz": true
+  "gun": "2027-01-02",
+  "gonderilen": {}
 }
